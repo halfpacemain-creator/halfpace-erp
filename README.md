@@ -45,6 +45,7 @@ Double-click **HalfPace ERP.bat** (needs Python 3). Nothing is sent over the int
 | Cheques | Banking > Cheque Printing: Enter prints the selected payment's cheque, Alt+C cheque number, Alt+L layout. Cheque Register lists all bank payments |
 | Payroll | Salary Run: F2 month, change payable days + Enter, Ctrl+A post, Alt+S print pay slips, Alt+D delete run |
 | GST reports | F2 return period, Alt+F5 / Alt+F6 previous / next month, Alt+J export portal JSON, Alt+H HSN summary |
+| GSTR-2B Reconciliation | GST Reports > R (or Go To). Alt+F import 2B file, F2 month, Tab filter (needs action / all / each status), Enter act on the line (enter a missing invoice, accept a match or difference, open the voucher), Alt+V open voucher, Alt+L link to another voucher, Alt+I ignore, Alt+U undo, Alt+S supplier-wise, Alt+T tolerance, Alt+E export CSV, Alt+D remove month |
 | Reports | Enter drill down, F2 period, Alt+F1 detailed, Alt+B opening/transactions columns, Alt+E export CSV, Alt+P print |
 
 Dates can be typed as `1-4-26`, `1/4`, `1.4.2026` or `1 apr`. Amount fields accept sums like `1000*18%`.
@@ -62,13 +63,19 @@ Dates can be typed as `1-4-26`, `1/4`, `1.4.2026` or `1 apr`. Amount fields acce
   - Invoices: PDF or photo/scan (several at once). Reads GSTIN (with checksum correction), invoice number and date, taxable value, CGST/SGST/IGST/cess, round-off and total, and checks that they add up. Decides purchase or sales from your own GSTIN, finds or creates the party (state from GSTIN) and picks the purchase/sales ledger from what you used before. Review opens the normal voucher screen; duplicates (same party and invoice number) are refused.
   - Bank statements: PDF (also password-protected and scanned), Excel .xls/.xlsx, CSV. Withdrawal/deposit is confirmed by the running balance, so a misread figure is flagged. Lines already in the books (same amount, cheque number) are matched and marked reconciled; new lines become Payment / Receipt / Contra with a suggested ledger: your earlier choices first, then a ledger named in the narration, then past entries, then common items (bank charges, interest, GST, TDS, salary, electricity...). Receipts and payments are set against a pending bill when the narration names it or the amount matches one bill.
   - Reading happens on this PC with the OCR built into Windows 10/11 (English); nothing is uploaded. Check every imported entry; reading a poor scan can go wrong.
+- **Phase 6 (v0.7, done):** GSTR-2B reconciliation.
+  - Import GSTR-2B as downloaded from the portal: JSON (also zipped) or the Excel file; GSTR-2A JSON and a plain CSV with the same columns work too. Each month is kept in the company file.
+  - Supplier invoices, credit/debit notes (and their amendments), imports (bill of entry) and ISD are matched with purchases, debit notes, and journal/payment entries that carry input tax: by supplier GSTIN and invoice number (INV/001 = INV-1), then by amount when the number differs, then by number when the GSTIN in the books differs.
+  - Status per line: matched, mismatch (exact taxable/IGST/CGST/SGST/cess differences, IGST vs CGST+SGST), probable match, not in books, not in 2B (supplier has not filed), ignored. Notes for reverse charge, ITC not available, a purchase booked in another month.
+  - ITC as per 2B vs books for the month, supplier-wise summary for follow-ups, CSV export. A line not in the books opens as a filled purchase (or debit note for a supplier's credit note) for review. Decisions (accept, link, ignore) are kept when the same month is imported again.
+  - Matching across months: an invoice booked in June and reported in July 2B is matched in July and not shown as missing in June.
 
 ## For developers
 - Engine: `app\server.py` (stdlib HTTP), `app\core\api.py` (all API methods and report engine), `app\core\db.py` (schema).
 - Schema changes go into `MIGRATIONS` in `db.py` as a new step at the end; old steps are never edited, so existing company files upgrade automatically.
 - UI: `app\web\` (plain HTML/CSS/JS, no build step).
 - Test engine against a throwaway data folder: set `HPERP_DATA` and run `py app\server.py 9061`.
-- Tests: `py tests\run_tests.py 3` runs every feature 3 times against a fresh data folder each time (also the LAN/login checks, using this PC's network address, smart import against `tests\fixtures\smart\`, and the engine start/stop rules). `py tests\make_fixtures.py` rebuilds the sample invoices and statements (needs Pillow and Excel).
+- Tests: `py tests\run_tests.py 3` runs every feature 3 times against a fresh data folder each time (also the LAN/login checks, using this PC's network address, smart import against `tests\fixtures\smart\`, and the engine start/stop rules). `py tests\make_fixtures.py` rebuilds the sample invoices and statements (needs Pillow and Excel); `py tests\make_2b_fixtures.py` rebuilds the sample GSTR-2B/2A files.
 - Engine lifetime: the window tells the engine when it closes (`/closing`), and the launcher also watches the window's browser; the engine then stops within about 15 s. Without either signal it stops after 30 minutes with no request (a minimised window pings about once a minute). With LAN on it never stops by itself.
 - Installer: `py tools\make_icon.py` (icon), then `py tools\make_installer.py` builds `dist\HalfPaceERP-Setup-<version>\` and its zip, bundling the Python this script runs with (pruned to about 34 MB). `installer\installer.pyw --silent --dir <folder> [--mode client --server-url <address>]` installs without the window.
 
@@ -76,6 +83,6 @@ Dates can be typed as `1-4-26`, `1/4`, `1.4.2026` or `1 apr`. Amount fields acce
 1. Bump `app\version.json` (version, notes).
 2. Run `py tools\make_release.py`. It writes to `dist\`: `HalfPaceERP-app-<version>.zip` (what the updater installs), its `.sha256`, and `HalfPaceERP-<version>.zip` (full package for new users).
 3. Create a GitHub release with tag `v<version>` and attach the three files, for example:
-   `gh release create v0.6.0 dist\HalfPaceERP-app-0.6.0.zip dist\HalfPaceERP-app-0.6.0.zip.sha256 dist\HalfPaceERP-0.6.0.zip --title "HalfPace ERP 0.6.0" --notes-file dist\notes.md`
+   `gh release create v0.7.0 dist\HalfPaceERP-app-0.7.0.zip dist\HalfPaceERP-app-0.7.0.zip.sha256 dist\HalfPaceERP-0.7.0.zip --title "HalfPace ERP 0.7.0" --notes-file dist\notes.md`
    Also attach `dist\HalfPaceERP-Setup-<version>.zip` for new installs.
 4. On each computer, set the repository once in Help > Update Settings (or put it in `app\update.json` before building, so every copy knows it). The app then checks once a day at startup and installs with one confirmation; company data is never touched.
