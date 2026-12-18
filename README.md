@@ -66,6 +66,7 @@ Dates can be typed as `1-4-26`, `1/4`, `1.4.2026` or `1 apr`. Amount fields acce
   - Reading happens on this PC with the OCR built into Windows 10/11 (English); nothing is uploaded. Check every imported entry; reading a poor scan can go wrong.
 - **Phase 6 (v0.7, done):** GSTR-2B reconciliation.
 - **v0.7.1:** GSTIN auto-fill and lookup, fixes for unresponsive lists, error log for the app window.
+- **v0.7.2:** Login help and forgotten-password reset at the main PC (one-time code in the data folder).
   - Import GSTR-2B as downloaded from the portal: JSON (also zipped) or the Excel file; GSTR-2A JSON and a plain CSV with the same columns work too. Each month is kept in the company file.
   - Supplier invoices, credit/debit notes (and their amendments), imports (bill of entry) and ISD are matched with purchases, debit notes, and journal/payment entries that carry input tax: by supplier GSTIN and invoice number (INV/001 = INV-1), then by amount when the number differs, then by number when the GSTIN in the books differs.
   - Status per line: matched, mismatch (exact taxable/IGST/CGST/SGST/cess differences, IGST vs CGST+SGST), probable match, not in books, not in 2B (supplier has not filed), ignored. Notes for reverse charge, ITC not available, a purchase booked in another month.
@@ -85,6 +86,6 @@ Dates can be typed as `1-4-26`, `1/4`, `1.4.2026` or `1 apr`. Amount fields acce
 1. Bump `app\version.json` (version, notes).
 2. Run `py tools\make_release.py`. It writes to `dist\`: `HalfPaceERP-app-<version>.zip` (what the updater installs), its `.sha256`, and `HalfPaceERP-<version>.zip` (full package for new users).
 3. Create a GitHub release with tag `v<version>` and attach the three files, for example:
-   `gh release create v0.7.1 dist\HalfPaceERP-app-0.7.1.zip dist\HalfPaceERP-app-0.7.1.zip.sha256 dist\HalfPaceERP-0.7.1.zip --title "HalfPace ERP 0.7.1" --notes-file dist\notes.md`
+   `gh release create v0.7.2 dist\HalfPaceERP-app-0.7.2.zip dist\HalfPaceERP-app-0.7.2.zip.sha256 dist\HalfPaceERP-0.7.2.zip --title "HalfPace ERP 0.7.2" --notes-file dist\notes.md`
    Also attach `dist\HalfPaceERP-Setup-<version>.zip` for new installs.
 4. On each computer, set the repository once in Help > Update Settings (or put it in `app\update.json` before building, so every copy knows it). The app then checks once a day at startup and installs with one confirmation; company data is never touched.
