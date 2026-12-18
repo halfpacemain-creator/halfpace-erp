@@ -45,6 +45,7 @@ Double-click **HalfPace ERP.bat** (needs Python 3). Nothing is sent over the int
 | Cheques | Banking > Cheque Printing: Enter prints the selected payment's cheque, Alt+C cheque number, Alt+L layout. Cheque Register lists all bank payments |
 | Payroll | Salary Run: F2 month, change payable days + Enter, Ctrl+A post, Alt+S print pay slips, Alt+D delete run |
 | GST reports | F2 return period, Alt+F5 / Alt+F6 previous / next month, Alt+J export portal JSON, Alt+H HSN summary |
+| GSTIN auto-fill | In Company or Ledger creation type the GSTIN (in Name or GSTIN/UIN): PAN and State fill in; with Data > GSTIN Lookup Settings set up, name, address and pincode too. Alt+L look up again / open GST portal search |
 | GSTR-2B Reconciliation | GST Reports > R (or Go To). Alt+F import 2B file, F2 month, Tab filter (needs action / all / each status), Enter act on the line (enter a missing invoice, accept a match or difference, open the voucher), Alt+V open voucher, Alt+L link to another voucher, Alt+I ignore, Alt+U undo, Alt+S supplier-wise, Alt+T tolerance, Alt+E export CSV, Alt+D remove month |
 | Reports | Enter drill down, F2 period, Alt+F1 detailed, Alt+B opening/transactions columns, Alt+E export CSV, Alt+P print |
 
@@ -64,6 +65,7 @@ Dates can be typed as `1-4-26`, `1/4`, `1.4.2026` or `1 apr`. Amount fields acce
   - Bank statements: PDF (also password-protected and scanned), Excel .xls/.xlsx, CSV. Withdrawal/deposit is confirmed by the running balance, so a misread figure is flagged. Lines already in the books (same amount, cheque number) are matched and marked reconciled; new lines become Payment / Receipt / Contra with a suggested ledger: your earlier choices first, then a ledger named in the narration, then past entries, then common items (bank charges, interest, GST, TDS, salary, electricity...). Receipts and payments are set against a pending bill when the narration names it or the amount matches one bill.
   - Reading happens on this PC with the OCR built into Windows 10/11 (English); nothing is uploaded. Check every imported entry; reading a poor scan can go wrong.
 - **Phase 6 (v0.7, done):** GSTR-2B reconciliation.
+- **v0.7.1:** GSTIN auto-fill and lookup, fixes for unresponsive lists, error log for the app window.
   - Import GSTR-2B as downloaded from the portal: JSON (also zipped) or the Excel file; GSTR-2A JSON and a plain CSV with the same columns work too. Each month is kept in the company file.
   - Supplier invoices, credit/debit notes (and their amendments), imports (bill of entry) and ISD are matched with purchases, debit notes, and journal/payment entries that carry input tax: by supplier GSTIN and invoice number (INV/001 = INV-1), then by amount when the number differs, then by number when the GSTIN in the books differs.
   - Status per line: matched, mismatch (exact taxable/IGST/CGST/SGST/cess differences, IGST vs CGST+SGST), probable match, not in books, not in 2B (supplier has not filed), ignored. Notes for reverse charge, ITC not available, a purchase booked in another month.
@@ -83,6 +85,6 @@ Dates can be typed as `1-4-26`, `1/4`, `1.4.2026` or `1 apr`. Amount fields acce
 1. Bump `app\version.json` (version, notes).
 2. Run `py tools\make_release.py`. It writes to `dist\`: `HalfPaceERP-app-<version>.zip` (what the updater installs), its `.sha256`, and `HalfPaceERP-<version>.zip` (full package for new users).
 3. Create a GitHub release with tag `v<version>` and attach the three files, for example:
-   `gh release create v0.7.0 dist\HalfPaceERP-app-0.7.0.zip dist\HalfPaceERP-app-0.7.0.zip.sha256 dist\HalfPaceERP-0.7.0.zip --title "HalfPace ERP 0.7.0" --notes-file dist\notes.md`
+   `gh release create v0.7.1 dist\HalfPaceERP-app-0.7.1.zip dist\HalfPaceERP-app-0.7.1.zip.sha256 dist\HalfPaceERP-0.7.1.zip --title "HalfPace ERP 0.7.1" --notes-file dist\notes.md`
    Also attach `dist\HalfPaceERP-Setup-<version>.zip` for new installs.
 4. On each computer, set the repository once in Help > Update Settings (or put it in `app\update.json` before building, so every copy knows it). The app then checks once a day at startup and installs with one confirmation; company data is never touched.
